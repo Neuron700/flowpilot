@@ -1,0 +1,17 @@
+{
+  "name": "repo-health",
+  "steps": [
+    {
+      "name": "tests",
+      "type": "shell",
+      "command": ["python", "-m", "unittest", "discover", "-s", "tests"],
+      "timeout_sec": 120,
+      "retries": 1
+    },
+    {
+      "name": "summarise",
+      "type": "llm",
+      "prompt": "Summarise one day of development on workflow {{workflow}} ({{date}}) in a single sentence for a maintainer log."
+    }
+  ]
+}

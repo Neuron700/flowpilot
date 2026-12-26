@@ -1,0 +1,15 @@
+{
+  "name": "hello-flow",
+  "steps": [
+    {
+      "name": "date",
+      "type": "shell",
+      "command": ["python", "-c", "import datetime; print(datetime.date.today().isoformat())"]
+    },
+    {
+      "name": "draft",
+      "type": "llm",
+      "prompt": "Write a one-line stand-up update for {{date}}."
+    }
+  ]
+}
