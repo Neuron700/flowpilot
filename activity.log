@@ -1,1 +1,2 @@
 2026-12-26 — FlowPilot v0.1.0 scaffolded: workflow engine (shell/http/llm), dry-run, retries, timeouts, secret redaction, JSONL audit log, CLI (run/validate/init), 12 unit tests passing, CI on Python 3.10–3.13.
+2026-12-26 — Daily check: unit tests passed (GitHub Actions).
