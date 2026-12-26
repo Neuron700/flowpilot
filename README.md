@@ -54,8 +54,9 @@ Step types: `shell`, `http`, `llm`. Common options: `timeout_sec`,
 
 `.github/workflows/daily-activity.yml` runs on GitHub's servers at
 01:00 UTC (08:00 Asia/Jakarta) — no local machine needs to be on. Each run
-executes the test suite and a CLI smoke test, then records three maintainer
-entries in `activity.log` (one commit per check). GitHub may delay
+executes twelve checks (test suite, workflow validation/dry-runs, compile
+and packaging checks, docs review) and records one maintainer entry per
+check in `activity.log` — 12 commits a day. GitHub may delay
 scheduled runs under load; the entries always carry the Jakarta date.
 
 ## Development

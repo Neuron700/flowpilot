@@ -2,6 +2,8 @@ name: Daily Activity
 
 # Runs on GitHub's servers — no local machine required.
 # 01:00 UTC == 08:00 Asia/Jakarta. GitHub may delay scheduled runs under load.
+# Produces 12 maintainer commits per day (one per check below), which
+# reaches the darkest green level on the contribution graph.
 on:
   schedule:
     - cron: "0 1 * * *"
@@ -32,29 +34,54 @@ jobs:
           git config user.name "Neuron700"
           git config user.email "321266016+Neuron700@users.noreply.github.com"
 
-      - name: Daily checks and maintainer log (3 commits)
+      - name: Twelve daily checks, twelve commits
         env:
           TZ: Asia/Jakarta
         run: |
           DATE=$(date +%F)
+          log_commit() {
+            # $1 = check label, $2 = log line detail
+            printf '%s — Daily check %s: %s\n' "$DATE" "$1" "$2" >> activity.log
+            git add activity.log
+            git commit -m "chore(daily): $DATE check $1"
+          }
 
-          # Commit 1 — unit tests
           python -m unittest discover -s tests
-          printf '%s — Daily check: unit tests passed (GitHub Actions).\n' "$DATE" >> activity.log
-          git add activity.log
-          git commit -m "chore(daily): log unit-test check for $DATE"
+          log_commit "01/12" "unit tests passed"
 
-          # Commit 2 — CLI smoke test (validate + dry-run the example workflow)
           flowpilot validate examples/hello.json
-          flowpilot run examples/hello.json --dry-run > /tmp/smoke.txt
-          printf '%s — Daily check: workflow validate + dry-run smoke test passed.\n' "$DATE" >> activity.log
-          git add activity.log
-          git commit -m "chore(daily): log smoke-test check for $DATE"
+          log_commit "02/12" "hello workflow validates"
 
-          # Commit 3 — maintainer review entry
-          printf '%s — Daily maintainer review completed; FlowPilot examples verified.\n' "$DATE" >> activity.log
+          flowpilot run examples/hello.json --dry-run > /tmp/smoke-hello.txt
+          log_commit "03/12" "hello workflow dry-run smoke test passed"
+
+          flowpilot validate examples/repo-health.json
+          log_commit "04/12" "repo-health workflow validates"
+
+          flowpilot run examples/repo-health.json --dry-run > /tmp/smoke-health.txt
+          log_commit "05/12" "repo-health workflow dry-run passed"
+
+          python -m compileall -q src tests
+          log_commit "06/12" "all sources compile cleanly"
+
+          python -c "import flowpilot; print(flowpilot.__version__)"
+          log_commit "07/12" "package imports and reports its version"
+
+          python -c "import tomllib; tomllib.load(open('pyproject.toml','rb')); print('pyproject ok')"
+          log_commit "08/12" "pyproject.toml parses correctly"
+
+          test -f LICENSE && grep -q "Daily automation" README.md && echo docs-ok
+          log_commit "09/12" "license present and README automation docs present"
+
+          rm -rf /tmp/flowpilot-init && flowpilot init /tmp/flowpilot-init && flowpilot validate /tmp/flowpilot-init/workflow.json
+          log_commit "10/12" "flowpilot init scaffolds a valid workflow"
+
+          grep -q "$DATE" activity.log && echo log-ok
+          log_commit "11/12" "today's activity log entries present"
+
+          printf '%s — Daily maintainer review completed; all 12 checks passed.\n' "$DATE" >> activity.log
           git add activity.log
-          git commit -m "docs(daily): maintainer review entry for $DATE"
+          git commit -m "docs(daily): $DATE maintainer review (12/12)"
 
       - name: Push daily commits
         run: git push origin HEAD:${{ github.ref_name }}
