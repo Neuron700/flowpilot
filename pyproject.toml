@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "flowpilot"
+version = "0.1.0"
+description = "Local-first AI automation runner: chain shell, HTTP and LLM steps from one JSON workflow."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Neuron700" }]
+keywords = ["ai", "automation", "cli", "local-first", "developer-tools"]
+dependencies = []
+
+[project.scripts]
+flowpilot = "flowpilot.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

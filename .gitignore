@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.venv/
+.flowpilot/
+dist/
+*.egg-info/
+.env
