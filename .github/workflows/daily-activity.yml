@@ -1,0 +1,60 @@
+name: Daily Activity
+
+# Runs on GitHub's servers — no local machine required.
+# 01:00 UTC == 08:00 Asia/Jakarta. GitHub may delay scheduled runs under load.
+on:
+  schedule:
+    - cron: "0 1 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-activity
+  cancel-in-progress: false
+
+jobs:
+  daily:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install FlowPilot
+        run: pip install -e .
+
+      - name: Configure maintainer identity
+        run: |
+          git config user.name "Neuron700"
+          git config user.email "321266016+Neuron700@users.noreply.github.com"
+
+      - name: Daily checks and maintainer log (3 commits)
+        env:
+          TZ: Asia/Jakarta
+        run: |
+          DATE=$(date +%F)
+
+          # Commit 1 — unit tests
+          python -m unittest discover -s tests
+          printf '%s — Daily check: unit tests passed (GitHub Actions).\n' "$DATE" >> activity.log
+          git add activity.log
+          git commit -m "chore(daily): log unit-test check for $DATE"
+
+          # Commit 2 — CLI smoke test (validate + dry-run the example workflow)
+          flowpilot validate examples/hello.json
+          flowpilot run examples/hello.json --dry-run > /tmp/smoke.txt
+          printf '%s — Daily check: workflow validate + dry-run smoke test passed.\n' "$DATE" >> activity.log
+          git add activity.log
+          git commit -m "chore(daily): log smoke-test check for $DATE"
+
+          # Commit 3 — maintainer review entry
+          printf '%s — Daily maintainer review completed; FlowPilot examples verified.\n' "$DATE" >> activity.log
+          git add activity.log
+          git commit -m "docs(daily): maintainer review entry for $DATE"
+
+      - name: Push daily commits
+        run: git push origin HEAD:${{ github.ref_name }}

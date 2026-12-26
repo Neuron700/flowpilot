@@ -50,6 +50,14 @@ Step types: `shell`, `http`, `llm`. Common options: `timeout_sec`,
 - Every run appends one JSON object per step to the audit log
   (default `.flowpilot/audit.jsonl`).
 
+## Daily automation (GitHub Actions)
+
+`.github/workflows/daily-activity.yml` runs on GitHub's servers at
+01:00 UTC (08:00 Asia/Jakarta) — no local machine needs to be on. Each run
+executes the test suite and a CLI smoke test, then records three maintainer
+entries in `activity.log` (one commit per check). GitHub may delay
+scheduled runs under load; the entries always carry the Jakarta date.
+
 ## Development
 
 ```bash
