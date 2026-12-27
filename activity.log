@@ -21,3 +21,4 @@
 2026-12-27 — Daily check 05/12: repo-health workflow dry-run passed
 2026-12-27 — Daily check 06/12: all sources compile cleanly
 2026-12-27 — Daily check 07/12: package imports and reports its version
+2026-12-27 — Daily check 08/12: pyproject.toml parses correctly
