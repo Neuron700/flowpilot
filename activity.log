@@ -94,3 +94,4 @@
 2027-01-02 — Daily check 06/12: all sources compile cleanly
 2027-01-02 — Daily check 07/12: package imports and reports its version
 2027-01-02 — Daily check 08/12: pyproject.toml parses correctly
+2027-01-02 — Daily check 09/12: license present and README automation docs present
